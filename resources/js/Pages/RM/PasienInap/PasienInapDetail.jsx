@@ -13,13 +13,14 @@ import PasienInapDetailSEP from "./PasienInapDetailSEP";
 import PasienInapDetailAssesmenAwal from "./PasienInapDetailAssesmenAwal";
 import PasienInapDetailBerkasPenunjang from "./PasienInapDetailBerkasPenunjang";
 import PasienInapDetailPerawatan from "./PasienInapDetailPerawatan";
+import PasienInapDetailCasemixForm from "./PasienInapDetailCasemixForm";
 import PasienInapNotFound from "./PasienInapNotFound";
 
 import KumpulanButtonKlaimInapOnList from "../../Klaim/Inap/KumpulanButtonKlaimInapOnList";
 
 import EKlaim from "../Eklaim";
 
-function PasienInapDetail({ auth, pasien: initialPasien, kode_reg }) {
+function PasienInapDetail({ auth, pasien: initialPasien, kode_reg, role }) {
     const [pasien, setPasien] = useState(initialPasien);
     const [pasienLoading, setPasienLoading] = useState(false);
     const [disableINACBG, setDisableINACBG] = useState(true);
@@ -134,6 +135,15 @@ function PasienInapDetail({ auth, pasien: initialPasien, kode_reg }) {
                             <PasienInapDetailSEP
                                 pasien={pasien}
                                 user={auth.user}
+                                reFetchPasien={reFetchPasien}
+                            />
+                        </Col>
+
+                        <Col span={24}>
+                            <PasienInapDetailCasemixForm
+                                pasien={pasien}
+                                kode_reg={kode_reg}
+                                role={role}
                                 reFetchPasien={reFetchPasien}
                             />
                         </Col>

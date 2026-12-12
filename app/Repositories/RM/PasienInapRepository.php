@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
 use Bpjs\Bridging\Vclaim\BridgeVclaim;
 use App\Repositories\RM\RMAuditTrail;
+use App\Repositories\Casemix\RanapMonitRepository;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 
@@ -208,6 +209,29 @@ class PasienInapRepository
                 $pasienInap->IS_SEP_VALID = true;
             } else {
                 $pasienInap->IS_SEP_VALID = false;
+            }
+        }
+
+        // Gabungkan isian casemix (perawat, dokter, SPV bangsal, koder, MPP) dari CASEMIX_RANAP
+        $casemix = DB::connection('sqlsrvsimrs')
+            ->table('CASEMIX_RANAP')
+            ->where('NO_TRANSAKSI', $kode_reg)
+            ->first();
+        if ($casemix) {
+            foreach ((array) $casemix as $key => $val) {
+                if (!property_exists($pasienInap, $key)) {
+                    $pasienInap->$key = $val;
+                }
+            }
+        }
+
+        // Kode diagnosa/prosedur, alert ICD, total billing (sama seperti daftar ranap-monit)
+        $ranapRow = (new RanapMonitRepository())
+            ->getOrCountPasienRanap(null, null, null, null, 'all', null, 'semua', 1, 0, false, false, $kode_reg)
+            ?->first();
+        if ($ranapRow) {
+            foreach (['TOTAL_BILL', 'DIAGNOSA_LENGKAP', 'TINDAKAN_LENGKAP', 'ALERTS'] as $key) {
+                $pasienInap->$key = $ranapRow->$key;
             }
         }
 
