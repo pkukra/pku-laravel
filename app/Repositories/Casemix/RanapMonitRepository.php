@@ -31,7 +31,8 @@ class RanapMonitRepository
         $perPage = null,
         $offset = null,
         $countOnly = false,
-        $order_kamar = false
+        $order_kamar = false,
+        $kode_reg = null
     ) {
         $query = DB::connection('sqlsrvsimrs')
             ->table('TRANSAKSIPASIENINAP AS TPI')
@@ -61,6 +62,10 @@ class RanapMonitRepository
 
         if ($nomer_rm) {
             $query->where('TPI.FTKD_PASIEN', $nomer_rm);
+        }
+
+        if ($kode_reg) {
+            $query->where('TPI.FTNO_TRANSAKSI', $kode_reg);
         }
 
         if ($countOnly) {

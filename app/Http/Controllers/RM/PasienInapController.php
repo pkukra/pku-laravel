@@ -101,6 +101,7 @@ class PasienInapController extends Controller
         return Inertia::render('RM/PasienInap/PasienInapDetail', [
             'pasien' => $pasien_inap,
             'kode_reg' => $kode_reg,
+            'role' => Auth::user()->role,
         ]);
     }
 
