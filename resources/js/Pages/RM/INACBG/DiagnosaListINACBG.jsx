@@ -14,6 +14,7 @@ import {
 } from "antd";
 import { PlusOutlined, LoadingOutlined } from "@ant-design/icons";
 import axios from "axios";
+import { useIsKoder } from "@/utils/role";
 
 export default function Index({
     pasien,
@@ -22,6 +23,7 @@ export default function Index({
     fetchINACBGData,
     isFinalINACBG,
 }) {
+    const isKoder = useIsKoder();
     const columns = [
         {
             title: "Status",
@@ -348,134 +350,138 @@ export default function Index({
 
     return (
         <Card title={`Diagnosa`}>
-            <Row gutter={16} style={{ marginBottom: 10 }}>
-                <Col span={6}>
-                    <Tooltip
-                        title="Shift+F1 untuk shortcut"
-                        placement="topLeft"
-                    >
+            {isKoder && (
+                <Row gutter={16} style={{ marginBottom: 10 }}>
+                    <Col span={6}>
+                        <Tooltip
+                            title="Shift+F1 untuk shortcut"
+                            placement="topLeft"
+                        >
+                            <Select
+                                disabled={isFinalINACBG}
+                                autoFocus
+                                ref={inputRefStatusDdiagnosa}
+                                showSearch
+                                style={{ width: "100%" }}
+                                placeholder="STATUS DIAGNOSA"
+                                filterOption={(input, option) =>
+                                    (option?.label ?? "")
+                                        .toLowerCase()
+                                        .includes(input.toLowerCase())
+                                }
+                                options={[
+                                    { value: "5", label: "5-Diagnosa Akhir" },
+                                    { value: "1", label: "1-Diagnosa Lain" },
+                                    { value: "2", label: "2-Komplikasi" },
+                                    { value: "0", label: "0-Diagnosa Awal" },
+                                    { value: "3", label: "3-Penyebab Luar" },
+                                    { value: "4", label: "4-Penyebeb Kematian" },
+                                ]}
+                                onChange={(value) => {
+                                    setSelectedStatusDiagForm(value);
+                                }}
+                                value={selectedStatusDiagForm}
+                            />
+                        </Tooltip>
+                    </Col>
+                    {/* <Col span={4}>
                         <Select
                             disabled={isFinalINACBG}
-                            autoFocus
-                            ref={inputRefStatusDdiagnosa}
                             showSearch
                             style={{ width: "100%" }}
-                            placeholder="STATUS DIAGNOSA"
+                            placeholder="Lama Baru"
                             filterOption={(input, option) =>
                                 (option?.label ?? "")
                                     .toLowerCase()
                                     .includes(input.toLowerCase())
                             }
                             options={[
-                                { value: "5", label: "5-Diagnosa Akhir" },
-                                { value: "1", label: "1-Diagnosa Lain" },
-                                { value: "2", label: "2-Komplikasi" },
-                                { value: "0", label: "0-Diagnosa Awal" },
-                                { value: "3", label: "3-Penyebab Luar" },
-                                { value: "4", label: "4-Penyebeb Kematian" },
+                                { value: "0", label: "0 Baru" },
+                                { value: "1", label: "1 Lama" },
                             ]}
                             onChange={(value) => {
-                                setSelectedStatusDiagForm(value);
+                                setSelectedKasusForm(value);
                             }}
-                            value={selectedStatusDiagForm}
+                            value={selectedKasusForm}
                         />
-                    </Tooltip>
-                </Col>
-                {/* <Col span={4}>
-                    <Select
-                        disabled={isFinalINACBG}
-                        showSearch
-                        style={{ width: "100%" }}
-                        placeholder="Lama Baru"
-                        filterOption={(input, option) =>
-                            (option?.label ?? "")
-                                .toLowerCase()
-                                .includes(input.toLowerCase())
-                        }
-                        options={[
-                            { value: "0", label: "0 Baru" },
-                            { value: "1", label: "1 Lama" },
-                        ]}
-                        onChange={(value) => {
-                            setSelectedKasusForm(value);
-                        }}
-                        value={selectedKasusForm}
-                    />
-                </Col> */}
-                <Col span={14}>
-                    <AutoComplete
-                        allowClear
-                        onChange={() => {
-                            setSelectedDiagnosaForm(null);
-                            setSelectedDiagnosaDisplay("");
-                        }}
-                        options={anotherOptions?.map(([label, code]) => ({
-                            value: `${code} - ${label}`, // Display value
-                            label: (
-                                <div
-                                    style={{
-                                        wordBreak: "break-word",
-                                        whiteSpace: "normal",
-                                        overflowWrap: "break-word",
-                                        display: "block",
-                                    }}
-                                >
-                                    <strong>{code}</strong> -{" "}
-                                    <span>{label}</span>
-                                </div>
-                            ),
-                            disabled:
-                                isFinalINACBG ||
-                                selectedDiagnosa.includes(code),
-                        }))}
-                        style={{ width: "100%" }}
-                        onSelect={(value) => {
-                            const kdPenyakit = value.split(" - ")[0];
-                            const displayValue = value;
-                            setSelectedDiagnosaForm(kdPenyakit);
-                            setSelectedDiagnosaDisplay(displayValue);
-                        }}
-                        onSearch={(text) => {
-                            setSelectedDiagnosaDisplay(text);
-                            fetchSugetDiagnosa(text, 1);
-                        }}
-                        onClick={() => {
-                            fetchSugetDiagnosa("a", 1);
-                        }}
-                        placeholder="Cari Diagnosa/Penyakit"
-                        onScroll={onScroll}
-                        value={selectedDiagnosaDisplay}
-                    />
-                </Col>
-                <Col span={4}>
-                    <Button
-                        type="primary"
-                        size="medium"
-                        style={{ width: "100%" }}
-                        onClick={saveDiagnosa}
-                        disabled={
-                            loadingSaveDiag ||
-                            // selectedKasusForm === null ||
-                            selectedStatusDiagForm === null ||
-                            selectedDiagnosaForm === null ||
-                            isFinalINACBG
-                        }
-                    >
-                        {loadingSaveDiag ? (
-                            <Spin
-                                indicator={<LoadingOutlined spin />}
-                                size="small"
-                            />
-                        ) : (
-                            <PlusOutlined />
-                        )}
-                    </Button>
-                </Col>
-            </Row>
+                    </Col> */}
+                    <Col span={14}>
+                        <AutoComplete
+                            allowClear
+                            onChange={() => {
+                                setSelectedDiagnosaForm(null);
+                                setSelectedDiagnosaDisplay("");
+                            }}
+                            options={anotherOptions?.map(([label, code]) => ({
+                                value: `${code} - ${label}`, // Display value
+                                label: (
+                                    <div
+                                        style={{
+                                            wordBreak: "break-word",
+                                            whiteSpace: "normal",
+                                            overflowWrap: "break-word",
+                                            display: "block",
+                                        }}
+                                    >
+                                        <strong>{code}</strong> -{" "}
+                                        <span>{label}</span>
+                                    </div>
+                                ),
+                                disabled:
+                                    isFinalINACBG ||
+                                    selectedDiagnosa.includes(code),
+                            }))}
+                            style={{ width: "100%" }}
+                            onSelect={(value) => {
+                                const kdPenyakit = value.split(" - ")[0];
+                                const displayValue = value;
+                                setSelectedDiagnosaForm(kdPenyakit);
+                                setSelectedDiagnosaDisplay(displayValue);
+                            }}
+                            onSearch={(text) => {
+                                setSelectedDiagnosaDisplay(text);
+                                fetchSugetDiagnosa(text, 1);
+                            }}
+                            onClick={() => {
+                                fetchSugetDiagnosa("a", 1);
+                            }}
+                            placeholder="Cari Diagnosa/Penyakit"
+                            onScroll={onScroll}
+                            value={selectedDiagnosaDisplay}
+                        />
+                    </Col>
+                    <Col span={4}>
+                        <Button
+                            type="primary"
+                            size="medium"
+                            style={{ width: "100%" }}
+                            onClick={saveDiagnosa}
+                            disabled={
+                                loadingSaveDiag ||
+                                // selectedKasusForm === null ||
+                                selectedStatusDiagForm === null ||
+                                selectedDiagnosaForm === null ||
+                                isFinalINACBG
+                            }
+                        >
+                            {loadingSaveDiag ? (
+                                <Spin
+                                    indicator={<LoadingOutlined spin />}
+                                    size="small"
+                                />
+                            ) : (
+                                <PlusOutlined />
+                            )}
+                        </Button>
+                    </Col>
+                </Row>
+            )}
             <>
                 <Table
                     pagination={false}
-                    columns={columns}
+                    columns={columns.filter(
+                        (column) => isKoder || column.key !== "action",
+                    )}
                     dataSource={diagnosa}
                     size="small"
                     loading={loadingFetchDiagnosa}

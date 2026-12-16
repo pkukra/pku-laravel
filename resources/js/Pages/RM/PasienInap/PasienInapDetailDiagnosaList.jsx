@@ -14,8 +14,10 @@ import {
 } from "antd";
 import { PlusOutlined, LoadingOutlined } from "@ant-design/icons";
 import axios from "axios";
+import { useIsKoder } from "@/utils/role";
 
 export default function Index({ pasien }) {
+    const isKoder = useIsKoder();
     const columns = [
         {
             title: "Status",
@@ -237,131 +239,135 @@ export default function Index({ pasien }) {
 
     return (
         <Card title={`Diagnosa`}>
-            <Row gutter={16} style={{ marginBottom: 10 }}>
-                <Col span={5}>
-                    <Tooltip
-                        title="Shift+F1 untuk shortcut"
-                        placement="topLeft"
-                    >
+            {isKoder && (
+                <Row gutter={16} style={{ marginBottom: 10 }}>
+                    <Col span={5}>
+                        <Tooltip
+                            title="Shift+F1 untuk shortcut"
+                            placement="topLeft"
+                        >
+                            <Select
+                                autoFocus
+                                ref={inputRefStatusDdiagnosa}
+                                showSearch
+                                style={{ width: "100%" }}
+                                placeholder="STATUS DIAGNOSA"
+                                filterOption={(input, option) =>
+                                    (option?.label ?? "")
+                                        .toLowerCase()
+                                        .includes(input.toLowerCase())
+                                }
+                                options={[
+                                    { value: "5", label: "5-Diagnosa Akhir" },
+                                    { value: "1", label: "1-Diagnosa Lain" },
+                                    { value: "2", label: "2-Komplikasi" },
+                                    { value: "0", label: "0-Diagnosa Awal" },
+                                    { value: "3", label: "3-Penyebab Luar" },
+                                    { value: "4", label: "4-Penyebeb Kematian" },
+                                ]}
+                                onChange={(value) => {
+                                    setSelectedStatusDiagForm(value);
+                                }}
+                                value={selectedStatusDiagForm}
+                            />
+                        </Tooltip>
+                    </Col>
+                    <Col span={4}>
                         <Select
-                            autoFocus
-                            ref={inputRefStatusDdiagnosa}
                             showSearch
                             style={{ width: "100%" }}
-                            placeholder="STATUS DIAGNOSA"
+                            placeholder="Lama Baru"
                             filterOption={(input, option) =>
                                 (option?.label ?? "")
                                     .toLowerCase()
                                     .includes(input.toLowerCase())
                             }
                             options={[
-                                { value: "5", label: "5-Diagnosa Akhir" },
-                                { value: "1", label: "1-Diagnosa Lain" },
-                                { value: "2", label: "2-Komplikasi" },
-                                { value: "0", label: "0-Diagnosa Awal" },
-                                { value: "3", label: "3-Penyebab Luar" },
-                                { value: "4", label: "4-Penyebeb Kematian" },
+                                { value: "0", label: "0 Baru" },
+                                { value: "1", label: "1 Lama" },
                             ]}
                             onChange={(value) => {
-                                setSelectedStatusDiagForm(value);
+                                setSelectedKasusForm(value);
                             }}
-                            value={selectedStatusDiagForm}
+                            value={selectedKasusForm}
                         />
-                    </Tooltip>
-                </Col>
-                <Col span={4}>
-                    <Select
-                        showSearch
-                        style={{ width: "100%" }}
-                        placeholder="Lama Baru"
-                        filterOption={(input, option) =>
-                            (option?.label ?? "")
-                                .toLowerCase()
-                                .includes(input.toLowerCase())
-                        }
-                        options={[
-                            { value: "0", label: "0 Baru" },
-                            { value: "1", label: "1 Lama" },
-                        ]}
-                        onChange={(value) => {
-                            setSelectedKasusForm(value);
-                        }}
-                        value={selectedKasusForm}
-                    />
-                </Col>
-                <Col span={11}>
-                    <AutoComplete
-                        allowClear
-                        onChange={() => {
-                            setSelectedDiagnosaForm(null); // Clear the stored code
-                            setSelectedDiagnosaDisplay(""); // Clear the display value
-                        }}
-                        options={anotherOptions.map((item) => ({
-                            value: `${item.KD_PENYAKIT} - ${item.PENYAKIT}`, // Display both code and name
-                            label: (
-                                <div
-                                    style={{
-                                        wordBreak: "break-word", // Ensure text wraps
-                                        whiteSpace: "normal", // Allow wrapping long words
-                                        overflowWrap: "break-word", // Break long words if necessary
-                                        display: "block", // Ensure block level behavior for wrapping
-                                    }}
-                                >
-                                    <strong>{item.KD_PENYAKIT}</strong> -{" "}
-                                    <span>{item.PENYAKIT}</span>
-                                </div>
-                            ),
-                            disabled: selectedDiagnosa.includes(
-                                item.KD_PENYAKIT
-                            ), // Disable if already selected
-                        }))}
-                        style={{ width: "100%" }}
-                        onSelect={(value) => {
-                            const kdPenyakit = value.split(" - ")[0]; // Extract KD_PENYAKIT
-                            const displayValue = value; // Full display value with name and code
-                            setSelectedDiagnosaForm(kdPenyakit); // Store only the code
-                            setSelectedDiagnosaDisplay(displayValue); // Display both the code and name
-                        }}
-                        onSearch={(text) => {
-                            setSelectedDiagnosaDisplay(text); // Update the display value during search
-                            fetchSugetDiagnosa(text, 1); // Trigger the fetch for suggestions
-                        }}
-                        onClick={(text) => {
-                            fetchSugetDiagnosa("a", 1); // Trigger the fetch for suggestions
-                        }}
-                        placeholder="Cari Diagnosa/Penyakit"
-                        onScroll={onScroll} // Attach scroll event for lazy loading
-                        value={selectedDiagnosaDisplay} // Show both code and name in the input
-                    />
-                </Col>
-                <Col span={4}>
-                    <Button
-                        type="primary"
-                        size="medium"
-                        style={{ width: "100%" }}
-                        onClick={saveDiagnosa}
-                        disabled={
-                            loadingSaveDiag ||
-                            selectedKasusForm === null ||
-                            selectedStatusDiagForm === null ||
-                            selectedDiagnosaForm === null
-                        }
-                    >
-                        {loadingSaveDiag ? (
-                            <Spin
-                                indicator={<LoadingOutlined spin />}
-                                size="small"
-                            />
-                        ) : (
-                            <PlusOutlined />
-                        )}
-                    </Button>
-                </Col>
-            </Row>
+                    </Col>
+                    <Col span={11}>
+                        <AutoComplete
+                            allowClear
+                            onChange={() => {
+                                setSelectedDiagnosaForm(null); // Clear the stored code
+                                setSelectedDiagnosaDisplay(""); // Clear the display value
+                            }}
+                            options={anotherOptions.map((item) => ({
+                                value: `${item.KD_PENYAKIT} - ${item.PENYAKIT}`, // Display both code and name
+                                label: (
+                                    <div
+                                        style={{
+                                            wordBreak: "break-word", // Ensure text wraps
+                                            whiteSpace: "normal", // Allow wrapping long words
+                                            overflowWrap: "break-word", // Break long words if necessary
+                                            display: "block", // Ensure block level behavior for wrapping
+                                        }}
+                                    >
+                                        <strong>{item.KD_PENYAKIT}</strong> -{" "}
+                                        <span>{item.PENYAKIT}</span>
+                                    </div>
+                                ),
+                                disabled: selectedDiagnosa.includes(
+                                    item.KD_PENYAKIT
+                                ), // Disable if already selected
+                            }))}
+                            style={{ width: "100%" }}
+                            onSelect={(value) => {
+                                const kdPenyakit = value.split(" - ")[0]; // Extract KD_PENYAKIT
+                                const displayValue = value; // Full display value with name and code
+                                setSelectedDiagnosaForm(kdPenyakit); // Store only the code
+                                setSelectedDiagnosaDisplay(displayValue); // Display both the code and name
+                            }}
+                            onSearch={(text) => {
+                                setSelectedDiagnosaDisplay(text); // Update the display value during search
+                                fetchSugetDiagnosa(text, 1); // Trigger the fetch for suggestions
+                            }}
+                            onClick={(text) => {
+                                fetchSugetDiagnosa("a", 1); // Trigger the fetch for suggestions
+                            }}
+                            placeholder="Cari Diagnosa/Penyakit"
+                            onScroll={onScroll} // Attach scroll event for lazy loading
+                            value={selectedDiagnosaDisplay} // Show both code and name in the input
+                        />
+                    </Col>
+                    <Col span={4}>
+                        <Button
+                            type="primary"
+                            size="medium"
+                            style={{ width: "100%" }}
+                            onClick={saveDiagnosa}
+                            disabled={
+                                loadingSaveDiag ||
+                                selectedKasusForm === null ||
+                                selectedStatusDiagForm === null ||
+                                selectedDiagnosaForm === null
+                            }
+                        >
+                            {loadingSaveDiag ? (
+                                <Spin
+                                    indicator={<LoadingOutlined spin />}
+                                    size="small"
+                                />
+                            ) : (
+                                <PlusOutlined />
+                            )}
+                        </Button>
+                    </Col>
+                </Row>
+            )}
             <>
                 <Table
                     pagination={false}
-                    columns={columns}
+                    columns={columns.filter(
+                        (column) => isKoder || column.key !== "action",
+                    )}
                     dataSource={diagnosa}
                     size="small"
                     loading={loadingFetchDiagnosa}

@@ -14,8 +14,10 @@ import IndexTabIDRG from "./IDRG/IndexTabIDRG";
 import IndexTabINACBG from "./INACBG/IndexTabINACBG";
 
 import axios from "axios";
+import { useCanProsesKlaim } from "@/utils/role";
 
 function EKlaim({ pasien, setDisableINACBG, disableINACBG, reFetchPasien }) {
+    const canProsesKlaim = useCanProsesKlaim();
     const [loadingFetchIdrgData, setLoadingFetchIdrgData] = useState(false);
     const [idrgGroupData, setIdrgGroupData] = useState(null);
 
@@ -345,7 +347,8 @@ function EKlaim({ pasien, setDisableINACBG, disableINACBG, reFetchPasien }) {
                                 </p>
                             </>
                         )}
-                        {inacbgGroupData?.is_final_claim != 1 ? (
+                        {!canProsesKlaim ? null : inacbgGroupData?.is_final_claim !=
+                          1 ? (
                             <Button
                                 disabled={disableFinalButton() || finalLoading}
                                 danger
@@ -376,33 +379,37 @@ function EKlaim({ pasien, setDisableINACBG, disableINACBG, reFetchPasien }) {
                             </Button>
                         )}
 
-                        <Button
-                            disabled={
-                                inacbgGroupData?.is_final_claim != 1 ||
-                                kirimOnlineLoading
-                            }
-                            loading={kirimOnlineLoading}
-                            danger
-                            type="primary"
-                            onClick={() => {
-                                setModalKirimOnlineOpen(true);
-                                return;
-                            }}
-                            style={{
-                                marginRight: 5,
-                            }}
-                        >
-                            Kirim Klaim Online
-                        </Button>
-                        <Button
-                            disabled={inacbgGroupData?.is_final_claim != 1}
-                            onClick={hadleCetakKlaim}
-                            style={{
-                                marginRight: 5,
-                            }}
-                        >
-                            Cetak Klaim
-                        </Button>
+                        {canProsesKlaim && (
+                            <>
+                                <Button
+                                    disabled={
+                                        inacbgGroupData?.is_final_claim != 1 ||
+                                        kirimOnlineLoading
+                                    }
+                                    loading={kirimOnlineLoading}
+                                    danger
+                                    type="primary"
+                                    onClick={() => {
+                                        setModalKirimOnlineOpen(true);
+                                        return;
+                                    }}
+                                    style={{
+                                        marginRight: 5,
+                                    }}
+                                >
+                                    Kirim Klaim Online
+                                </Button>
+                                <Button
+                                    disabled={inacbgGroupData?.is_final_claim != 1}
+                                    onClick={hadleCetakKlaim}
+                                    style={{
+                                        marginRight: 5,
+                                    }}
+                                >
+                                    Cetak Klaim
+                                </Button>
+                            </>
+                        )}
                     </Col>
                 </Row>
             </Card>

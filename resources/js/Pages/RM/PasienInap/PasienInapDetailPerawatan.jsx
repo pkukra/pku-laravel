@@ -8,9 +8,11 @@ import {
     Input,
     InputNumber,
 } from "antd";
+import { useIsKoder } from "@/utils/role";
 const { TextArea } = Input;
 
 export default function Index({ pasien, reFetchPasien, pasienLoading }) {
+    const isKoder = useIsKoder();
     const [loadingSave, setLoadingSave] = useState(false);
 
     const [keadaanKeluar, setKeadaanKeluar] = useState(null); //actual keadaan keluar rs dari database
@@ -223,12 +225,14 @@ export default function Index({ pasien, reFetchPasien, pasienLoading }) {
                         <tr>
                             <td></td>
                             <td>
-                                <Button
-                                    type="primary"
-                                    onClick={handleOpenModal}
-                                >
-                                    Ubah
-                                </Button>
+                                {isKoder && (
+                                    <Button
+                                        type="primary"
+                                        onClick={handleOpenModal}
+                                    >
+                                        Ubah
+                                    </Button>
+                                )}
                             </td>
                         </tr>
                     </tbody>

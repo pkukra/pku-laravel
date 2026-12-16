@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from "react";
-import { usePage } from "@inertiajs/react";
 import {
     Modal,
     Spin,
@@ -16,10 +15,10 @@ import {
 import { PlusOutlined, LoadingOutlined } from "@ant-design/icons";
 import axios from "axios";
 import moment from "moment";
+import { useIsKoder } from "@/utils/role";
 
 export default function Index({ pasien, isFinalIDRG, fetchIDRGData }) {
-    const { props } = usePage();
-    const role = props?.auth?.user?.role?.name;
+    const isKoder = useIsKoder();
 
     const columns = [
         {
@@ -48,9 +47,7 @@ export default function Index({ pasien, isFinalIDRG, fetchIDRGData }) {
                 return (
                     <>
                         {text}
-                        {(role === "klaim" ||
-                            role === "superadmin" ||
-                            role === "koder") && (
+                        {isKoder && (
                             <>
                                 <br />
                                 <small style={{ fontSize: 10 }}>
@@ -76,8 +73,9 @@ export default function Index({ pasien, isFinalIDRG, fetchIDRGData }) {
                 return (
                     <>
                         <a
-                            disabled={isFinalIDRG}
+                            disabled={isFinalIDRG || !isKoder}
                             onClick={() => {
+                                if (!isKoder) return;
                                 setMultiplicityUpdate(record?.multiplicity);
                                 setIsModalSetMultiplicityOpen(true);
                                 setMultiplicityProcedureData(record);
@@ -430,103 +428,107 @@ export default function Index({ pasien, isFinalIDRG, fetchIDRGData }) {
     return (
         <>
             <Card title={`Procedure`}>
-                <Row gutter={16} style={{ marginBottom: 10 }}>
-                    <Col span={17}>
-                        <Tooltip
-                            title={"Shift+F2 untuk shortcut"}
-                            placement="topLeft"
-                        >
-                            <AutoComplete
-                                disabled={isFinalIDRG || disableInvalidSEP()}
-                                ref={inputRefStatusProcedure}
-                                allowClear
-                                onChange={() => {
-                                    setSelectedProcedureForm(null); // Clear the stored code
-                                    setSelectedProcedureDisplay(""); // Clear the display value
-                                }}
-                                options={anotherOptions.map((item) => ({
-                                    value: `${item.code} - ${item.description}`, // Display both code and name
-                                    label: (
-                                        <div
-                                            style={{
-                                                wordBreak: "break-word",
-                                                whiteSpace: "normal",
-                                                overflowWrap: "break-word",
-                                                display: "block",
-                                                color:
-                                                    item.validcode != 1
-                                                        ? "red"
-                                                        : "inherit", // Tambahkan warna merah jika invalid
-                                            }}
-                                        >
-                                            <strong>
-                                                {item.code}{" "}
-                                                {item.asterisk == 1 && <>* </>}
-                                            </strong>{" "}
-                                            {item.validcode != 1 && (
-                                                <span>(Invalid) </span>
-                                            )}
-                                            <span>{item.description}</span>
-                                        </div>
-                                    ),
-                                    disabled:
-                                        // selectedProcedure.includes(item.code) ||
-                                        item.validcode != 1, // Disable jika sudah dipilih atau invalid
-                                }))}
-                                style={{ width: "100%" }}
-                                onSelect={(value) => {
-                                    const kdPenyakit = value.split(" - ")[0]; // Extract code
-                                    const displayValue = value; // Full display value with name and code
-                                    setSelectedProcedureForm(kdPenyakit); // Store only the code
-                                    setSelectedProcedureDisplay(displayValue); // Display both the code and name
-                                }}
-                                onSearch={(text) => {
-                                    setSelectedProcedureDisplay(text); // Update the display value during search
-                                    fetchSugetProcedure(text, 1); // Trigger the fetch for suggestions
-                                }}
-                                placeholder="Cari procedure/tindakan"
-                                onScroll={onScroll} // Attach scroll event for lazy loading
-                                value={selectedProcedureDisplay} // Show both code and name in the input
-                            />
-                        </Tooltip>
-                    </Col>
-                    <Col span={3}>
-                        <InputNumber
-                            disabled={isFinalIDRG}
-                            placeholder="Multiplicity"
-                            value={multiplicityForm}
-                            style={{ width: "100%" }}
-                            onChange={setMultiplicityForm}
-                            min={1}
-                        />
-                    </Col>
-                    <Col span={4}>
-                        <Button
-                            type="primary"
-                            size="medium"
-                            style={{ width: "100%" }}
-                            onClick={saveProcedure}
-                            disabled={
-                                loadingSaveDiag ||
-                                selectedProcedureForm === null
-                            }
-                        >
-                            {loadingSaveDiag ? (
-                                <Spin
-                                    indicator={<LoadingOutlined spin />}
-                                    size="small"
+                {isKoder && (
+                    <Row gutter={16} style={{ marginBottom: 10 }}>
+                        <Col span={17}>
+                            <Tooltip
+                                title={"Shift+F2 untuk shortcut"}
+                                placement="topLeft"
+                            >
+                                <AutoComplete
+                                    disabled={isFinalIDRG || disableInvalidSEP()}
+                                    ref={inputRefStatusProcedure}
+                                    allowClear
+                                    onChange={() => {
+                                        setSelectedProcedureForm(null); // Clear the stored code
+                                        setSelectedProcedureDisplay(""); // Clear the display value
+                                    }}
+                                    options={anotherOptions.map((item) => ({
+                                        value: `${item.code} - ${item.description}`, // Display both code and name
+                                        label: (
+                                            <div
+                                                style={{
+                                                    wordBreak: "break-word",
+                                                    whiteSpace: "normal",
+                                                    overflowWrap: "break-word",
+                                                    display: "block",
+                                                    color:
+                                                        item.validcode != 1
+                                                            ? "red"
+                                                            : "inherit", // Tambahkan warna merah jika invalid
+                                                }}
+                                            >
+                                                <strong>
+                                                    {item.code}{" "}
+                                                    {item.asterisk == 1 && <>* </>}
+                                                </strong>{" "}
+                                                {item.validcode != 1 && (
+                                                    <span>(Invalid) </span>
+                                                )}
+                                                <span>{item.description}</span>
+                                            </div>
+                                        ),
+                                        disabled:
+                                            // selectedProcedure.includes(item.code) ||
+                                            item.validcode != 1, // Disable jika sudah dipilih atau invalid
+                                    }))}
+                                    style={{ width: "100%" }}
+                                    onSelect={(value) => {
+                                        const kdPenyakit = value.split(" - ")[0]; // Extract code
+                                        const displayValue = value; // Full display value with name and code
+                                        setSelectedProcedureForm(kdPenyakit); // Store only the code
+                                        setSelectedProcedureDisplay(displayValue); // Display both the code and name
+                                    }}
+                                    onSearch={(text) => {
+                                        setSelectedProcedureDisplay(text); // Update the display value during search
+                                        fetchSugetProcedure(text, 1); // Trigger the fetch for suggestions
+                                    }}
+                                    placeholder="Cari procedure/tindakan"
+                                    onScroll={onScroll} // Attach scroll event for lazy loading
+                                    value={selectedProcedureDisplay} // Show both code and name in the input
                                 />
-                            ) : (
-                                <PlusOutlined />
-                            )}
-                        </Button>
-                    </Col>
-                </Row>
+                            </Tooltip>
+                        </Col>
+                        <Col span={3}>
+                            <InputNumber
+                                disabled={isFinalIDRG}
+                                placeholder="Multiplicity"
+                                value={multiplicityForm}
+                                style={{ width: "100%" }}
+                                onChange={setMultiplicityForm}
+                                min={1}
+                            />
+                        </Col>
+                        <Col span={4}>
+                            <Button
+                                type="primary"
+                                size="medium"
+                                style={{ width: "100%" }}
+                                onClick={saveProcedure}
+                                disabled={
+                                    loadingSaveDiag ||
+                                    selectedProcedureForm === null
+                                }
+                            >
+                                {loadingSaveDiag ? (
+                                    <Spin
+                                        indicator={<LoadingOutlined spin />}
+                                        size="small"
+                                    />
+                                ) : (
+                                    <PlusOutlined />
+                                )}
+                            </Button>
+                        </Col>
+                    </Row>
+                )}
 
                 <>
                     <Table
                         pagination={false}
-                        columns={columns}
+                        columns={columns.filter(
+                        (column) => isKoder || column.key !== "action",
+                    )}
                         dataSource={procedure}
                         size="small"
                         loading={loadingFetchProcedure}

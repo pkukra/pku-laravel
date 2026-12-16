@@ -59,8 +59,7 @@ export default function Index({ pasien, fetchNoSep }) {
             console.error("Error fetching data:", error);
         } finally {
             setLoadingUpdateNoSep(false);
-            setModalUpdateNoSEPOpen(false);
-            setNoSepBaru(null);
+            setModalOpen(false);
         }
     };
 

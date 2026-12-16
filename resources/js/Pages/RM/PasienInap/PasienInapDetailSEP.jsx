@@ -3,8 +3,10 @@ import { Modal, Card, Button, Tooltip, notification, Input } from "antd";
 import axios from "axios";
 
 import ModalHistorySep from "./ModalHistorySep";
+import { useIsKoder } from "@/utils/role";
 
 export default function Index({ pasien, user, reFetchPasien }) {
+    const isKoder = useIsKoder();
     const [loadingSep, setLoadingSep] = useState(false);
     const [modalBridgeOpen, setModalBridgeOpen] = useState(false);
     const [modalFinalOpen, setModalFinalOpen] = useState(false);
@@ -208,15 +210,22 @@ export default function Index({ pasien, user, reFetchPasien }) {
                     <strong>Rp {RupiahFormat(pasien?.FTTARIPINACBG1)}</strong>
                 </p> */}
 
-                <ModalHistorySep pasien={pasien} fetchNoSep={fetchNoSep} />
+                {isKoder && (
+                    <>
+                        <ModalHistorySep
+                            pasien={pasien}
+                            fetchNoSep={fetchNoSep}
+                        />
 
-                <Button
-                    type="primary"
-                    onClick={() => setModalUpdateNoSEPOpen(true)}
-                    style={{ marginRight: 5 }}
-                >
-                    Ubah SEP
-                </Button>
+                        <Button
+                            type="primary"
+                            onClick={() => setModalUpdateNoSEPOpen(true)}
+                            style={{ marginRight: 5 }}
+                        >
+                            Ubah SEP
+                        </Button>
+                    </>
+                )}
 
                 {/* <Button
                     type="primary"
