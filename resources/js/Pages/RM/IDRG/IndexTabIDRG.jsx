@@ -5,6 +5,7 @@ import axios from "axios";
 
 import DiagnosaListIDRG from "./DiagnosaListIDRG";
 import ProcedureListIDRG from "./ProcedureListIDRG";
+import { useCanProsesKlaim } from "@/utils/role";
 
 function Index({
     pasien,
@@ -16,6 +17,7 @@ function Index({
     isKlaimFinal,
     reFetchPasien,
 }) {
+    const canProsesKlaim = useCanProsesKlaim();
     const [modalBridgeOpen, setModalBridgeOpen] = useState(false);
     const [grupingLoading, setGrupingLoading] = useState(false);
     const [diagnosaTab, setDiagnosaTab] = useState([]);
@@ -351,16 +353,18 @@ function Index({
                                     : "Belum Final"}
                             </p>
 
-                            <Button
-                                loading={finalUmumLoading}
-                                disabled={finalUmumLoading}
-                                key="submit"
-                                type="primary"
-                                onClick={handleFinalPasienUmum}
-                                style={{ background: "#33cc33" }}
-                            >
-                                Final Pasien
-                            </Button>
+                            {canProsesKlaim && (
+                                <Button
+                                        loading={finalUmumLoading}
+                                        disabled={finalUmumLoading}
+                                        key="submit"
+                                        type="primary"
+                                        onClick={handleFinalPasienUmum}
+                                        style={{ background: "#33cc33" }}
+                                    >
+                                        Final Pasien
+                                </Button>
+                            )}
                         </div>
                     ) : (
                         <>
@@ -619,7 +623,8 @@ function Index({
                                 </table>
                             )}
 
-                            {eklaim_group_data?.topup_options?.length == 0 ||
+                            {!canProsesKlaim ||
+                            eklaim_group_data?.topup_options?.length == 0 ||
                             isFinalIDRG ? (
                                 <></>
                             ) : (
@@ -826,70 +831,74 @@ function Index({
                                 </>
                             )}
 
-                            <Button
-                                disabled={disableBridgeButton()}
-                                type="primary"
-                                onClick={() => {
-                                    setModalBridgeOpen(true);
-                                    return;
-                                }}
-                                style={{
-                                    marginRight: 5,
-                                    backgroundColor: " #33cc33",
-                                }}
-                            >
-                                Bridge & Grouping Stage-1
-                                {pasien?.JENIS_RAWAT == "rajal" &&
-                                    !pasien?.SUDAH_DIKREDIT && (
-                                        <small>(Belum Dikredit)</small>
+                            {canProsesKlaim && (
+                                <>
+                                    <Button
+                                        disabled={disableBridgeButton()}
+                                        type="primary"
+                                        onClick={() => {
+                                            setModalBridgeOpen(true);
+                                            return;
+                                        }}
+                                        style={{
+                                            marginRight: 5,
+                                            backgroundColor: " #33cc33",
+                                        }}
+                                    >
+                                        Bridge & Grouping Stage-1
+                                        {pasien?.JENIS_RAWAT == "rajal" &&
+                                            !pasien?.SUDAH_DIKREDIT && (
+                                                <small>(Belum Dikredit)</small>
+                                            )}
+                                    </Button>
+
+                                    <Button
+                                        disabled={
+                                            // tambhan karena stage 2 untuk top up, tentunya jika topup kosong maka disable
+                                            eklaim_group_data?.topup_options?.length ==
+                                                0 ||
+                                            selectedTopupOption.length == 0 ||
+                                            isFinalIDRG
+                                        }
+                                        type="primary"
+                                        onClick={() => {
+                                            setModalGroupingDuaOpen(true);
+                                            return;
+                                        }}
+                                        style={{
+                                            marginRight: 5,
+                                        }}
+                                    >
+                                        Grouping Stage-2
+                                    </Button>
+
+                                    {!isFinalIDRG ? (
+                                        <Button
+                                            type="primary"
+                                            onClick={() => {
+                                                setModalFinalOpen(true);
+                                                return;
+                                            }}
+                                            disabled={disableFinalButton()}
+                                            style={{ backgroundColor: " #cc66ff" }}
+                                        >
+                                            Final Data
+                                        </Button>
+                                    ) : (
+                                        <Button
+                                            disabled={isKlaimFinal}
+                                            type="primary"
+                                            style={{ backgroundColor: " #F3732F" }}
+                                            variant="solid"
+                                            onClick={() => {
+                                                setModalReEditIDRGOpen(true);
+                                                return;
+                                            }}
+                                        >
+                                            Edit Ulang iDRG
+                                        </Button>
                                     )}
-                            </Button>
-
-                            <Button
-                                disabled={
-                                    // tambhan karena stage 2 untuk top up, tentunya jika topup kosong maka disable
-                                    eklaim_group_data?.topup_options?.length ==
-                                        0 ||
-                                    selectedTopupOption.length == 0 ||
-                                    isFinalIDRG
-                                }
-                                type="primary"
-                                onClick={() => {
-                                    setModalGroupingDuaOpen(true);
-                                    return;
-                                }}
-                                style={{
-                                    marginRight: 5,
-                                }}
-                            >
-                                Grouping Stage-2
-                            </Button>
-
-                            {!isFinalIDRG ? (
-                                <Button
-                                    type="primary"
-                                    onClick={() => {
-                                        setModalFinalOpen(true);
-                                        return;
-                                    }}
-                                    disabled={disableFinalButton()}
-                                    style={{ backgroundColor: " #cc66ff" }}
-                                >
-                                    Final Data
-                                </Button>
-                            ) : (
-                                <Button
-                                    disabled={isKlaimFinal}
-                                    type="primary"
-                                    style={{ backgroundColor: " #F3732F" }}
-                                    variant="solid"
-                                    onClick={() => {
-                                        setModalReEditIDRGOpen(true);
-                                        return;
-                                    }}
-                                >
-                                    Edit Ulang iDRG
-                                </Button>
+                                </>
                             )}
                         </>
                     )}

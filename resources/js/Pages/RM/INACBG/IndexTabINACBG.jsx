@@ -5,6 +5,7 @@ import { PlusOutlined } from "@ant-design/icons";
 
 import DiagnosaListINACBG from "./DiagnosaListINACBG";
 import ProcedureListINACBG from "./ProcedureListINACBG";
+import { useCanProsesKlaim, useIsKoder } from "@/utils/role";
 
 function Index({
     pasien,
@@ -13,6 +14,8 @@ function Index({
     loadingFetchInacbgData,
     isKlaimFinal,
 }) {
+    const canProsesKlaim = useCanProsesKlaim();
+    const isKoder = useIsKoder();
     const [shouldRefetchData, setShouldReFetch] = useState(false);
 
     const [selectedCmgOption, setSelectedCmgOption] = useState([]);
@@ -421,7 +424,9 @@ function Index({
                             </tbody>
                         </table>
                     )}
-                    {special_cmg_option.length == 0 || isFinalINACBG ? (
+                    {!canProsesKlaim ||
+                    special_cmg_option.length == 0 ||
+                    isFinalINACBG ? (
                         <></>
                     ) : (
                         <>
@@ -595,79 +600,85 @@ function Index({
                         </>
                     )}
 
-                    <Button
-                        disabled={(no_sep ? false : true) || isFinalINACBG}
-                        type="primary"
-                        onClick={() => {
-                            setModalImportAndBridgeOpen(true);
-                            return;
-                        }}
-                        style={{
-                            marginRight: 5,
-                            backgroundColor: " #33cc33",
-                        }}
-                    >
-                        Import INACBG
-                    </Button>
-
-                    <Button
-                        disabled={disableGrupSatuButton()}
-                        type="primary"
-                        onClick={() => {
-                            setModalGroupingSatuOpen(true);
-                            return;
-                        }}
-                        style={{
-                            marginRight: 5,
-                        }}
-                    >
-                        Grouping Stage-1
-                    </Button>
-
-                    <Button
-                        disabled={
-                            // tambhan karena stage 2 untuk top up, tentunya jika topup kosong maka disable
-                            special_cmg_option.length == 0 ||
-                            selectedCmgOption.length == 0 ||
-                            isFinalINACBG
-                        }
-                        type="primary"
-                        onClick={() => {
-                            setModalGroupingDuaOpen(true);
-                            return;
-                        }}
-                        style={{
-                            marginRight: 5,
-                        }}
-                    >
-                        Grouping Stage-2
-                    </Button>
-
-                    {!isFinalINACBG ? (
+                    {isKoder && (
                         <Button
+                            disabled={(no_sep ? false : true) || isFinalINACBG}
                             type="primary"
                             onClick={() => {
-                                setModalFinalOpen(true);
+                                setModalImportAndBridgeOpen(true);
                                 return;
                             }}
-                            disabled={disableFinalButton()}
-                            style={{ backgroundColor: " #cc66ff" }}
-                        >
-                            Final Data
-                        </Button>
-                    ) : (
-                        <Button
-                            disabled={isKlaimFinal}
-                            type="primary"
-                            style={{ backgroundColor: " #F3732F" }}
-                            variant="solid"
-                            onClick={() => {
-                                setModalReEditINACBGOpen(true);
-                                return;
+                            style={{
+                                marginRight: 5,
+                                backgroundColor: " #33cc33",
                             }}
                         >
-                            Edit Ulang INACBG
+                            Import INACBG
                         </Button>
+                    )}
+
+                    {canProsesKlaim && (
+                        <>
+                            <Button
+                                disabled={disableGrupSatuButton()}
+                                type="primary"
+                                onClick={() => {
+                                    setModalGroupingSatuOpen(true);
+                                    return;
+                                }}
+                                style={{
+                                    marginRight: 5,
+                                }}
+                            >
+                                Grouping Stage-1
+                            </Button>
+
+                            <Button
+                                disabled={
+                                    // tambhan karena stage 2 untuk top up, tentunya jika topup kosong maka disable
+                                    special_cmg_option.length == 0 ||
+                                    selectedCmgOption.length == 0 ||
+                                    isFinalINACBG
+                                }
+                                type="primary"
+                                onClick={() => {
+                                    setModalGroupingDuaOpen(true);
+                                    return;
+                                }}
+                                style={{
+                                    marginRight: 5,
+                                }}
+                            >
+                                Grouping Stage-2
+                            </Button>
+
+                            {!isFinalINACBG ? (
+                                <Button
+                                    type="primary"
+                                    onClick={() => {
+                                        setModalFinalOpen(true);
+                                        return;
+                                    }}
+                                    disabled={disableFinalButton()}
+                                    style={{ backgroundColor: " #cc66ff" }}
+                                >
+                                    Final Data
+                                </Button>
+                            ) : (
+                                <Button
+                                    disabled={isKlaimFinal}
+                                    type="primary"
+                                    style={{ backgroundColor: " #F3732F" }}
+                                    variant="solid"
+                                    onClick={() => {
+                                        setModalReEditINACBGOpen(true);
+                                        return;
+                                    }}
+                                >
+                                    Edit Ulang INACBG
+                                </Button>
+                            )}
+                        </>
                     )}
                 </Col>
             </Row>
